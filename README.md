@@ -77,3 +77,9 @@ python3 scripts/replay.py target/release/cmdloom
 The interactive test uses a private Zsh pseudo-terminal and a sentinel file to verify acceptance without execution. Replay creates temporary repositories, stubs tool availability, and compares top-three results against the three most recent distinct prefix matches. Its 120 synthetic cases repeat ten workflow variants. They measure regression coverage, not general prediction accuracy. Scores are ranking heuristics.
 
 The GitHub Actions workflow targets macOS and Linux on ARM64 and x86-64. A vX.Y.Z tag prepares a draft release containing archives, checksums and a generated Homebrew formula. Before publishing, verify all four builds on clean hosts and test the formula in a custom tap. Copy the generated formula to Formula/cmdloom.rb in the publisher's tap after the assets are accessible. No tap or registry package is assumed to exist. Voice and AI integrations are outside this core release.
+
+## Landing page
+
+The static site lives in `docs/` and needs no build step or deployment workflow. Open `docs/index.html` locally to preview it. The terminal is a scripted demonstration and never executes commands.
+
+For GitHub Pages, select **Settings → Pages → Build and deployment → Source → Deploy from a branch**, then choose `main` and `/docs`. Push to `main` and Pages publishes the folder automatically. The expected project URL is https://pankajkumar1947.github.io/cmdloom/; this also serves `docs/MVP Specification.md` at the same site.
