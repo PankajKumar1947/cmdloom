@@ -5,6 +5,7 @@ pub mod config;
 pub mod context;
 pub mod history;
 pub mod project;
+pub mod ranking;
 pub mod safety;
 
 /// Crate-wide result type. Errors are boxed so small modules can use `?` freely.
