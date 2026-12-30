@@ -1,0 +1,30 @@
+# Rust builds, release archives and profiling
+/target/
+/dist/
+*.rs.bk
+*.profraw
+*.profdata
+
+# Local Cmdloom profiles and SQLite files
+/.cmdloom/
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+
+# Local environment overrides
+.env
+.env.*
+!.env.example
+
+# Fixture dependencies and Python test caches
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+
+# macOS and editor files
+.DS_Store
+.idea/
+*.swp
+*.swo
