@@ -2,6 +2,7 @@
 
 pub mod config;
 pub mod context;
+pub mod history;
 pub mod project;
 pub mod safety;
 
