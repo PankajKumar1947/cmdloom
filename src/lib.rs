@@ -1,5 +1,6 @@
 //! Cmdloom: local-first, context-aware command suggestions for Zsh.
 
+pub mod commands;
 pub mod config;
 pub mod context;
 pub mod history;
