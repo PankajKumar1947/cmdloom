@@ -1,0 +1,73 @@
+name: Build and test
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, target: aarch64-apple-darwin}
+          - {os: macos-15-intel, target: x86_64-apple-darwin}
+          - {os: ubuntu-24.04, target: x86_64-unknown-linux-gnu}
+          - {os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y zsh time
+      - run: |
+          rustup toolchain install stable --profile minimal --component rustfmt
+          rustup default stable
+          rustc -vV | grep -F 'host: ${{ matrix.target }}'
+          cargo fmt --check
+          cargo test --locked
+          cargo build --release --locked
+          zsh -n shell/cmdloom.zsh
+          python3 tests/interactive.py target/release/cmdloom
+          python3 scripts/replay.py target/release/cmdloom
+      - name: Package and smoke-test standalone executable
+        run: |
+          wc -c target/release/cmdloom
+          test "$(wc -c < target/release/cmdloom)" -le 5000000
+          tar -czf cmdloom-${{ matrix.target }}.tar.gz -C target/release cmdloom
+          dest=$(mktemp -d)
+          tar -xzf cmdloom-${{ matrix.target }}.tar.gz -C "$dest"
+          export CMDLOOM_HOME="$dest/state" PATH="$dest:/usr/bin:/bin"
+          cmdloom init zsh | zsh -n
+          cmdloom disable
+          cmdloom status
+          cmdloom enable
+          if [ "$(uname)" = Darwin ]; then
+            /usr/bin/time -l cmdloom suggest
+          else
+            /usr/bin/time -v cmdloom suggest
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cmdloom-${{ matrix.target }}
+          path: '*.tar.gz'
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: dist
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum *.tar.gz > SHA256SUMS
+          python3 ../scripts/formula.py "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" > cmdloom.rb
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --generate-notes *.tar.gz SHA256SUMS cmdloom.rb
